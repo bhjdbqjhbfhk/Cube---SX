@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!-- saved from url=(0041)http://127.0.0.1:5500/style.css/cube.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cube - SX | V2</title>
+    <link href="./Cube - SX _ V2_files/css2" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-pink: #ff00c1;
+            --bg-dark: #020617;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100vh; width: 100vw;
+            font-family: 'Orbitron', sans-serif;
+            background: var(--bg-dark);
+            color: white;
+            overflow: hidden;
+        }
+
+        /* --- REAL 3D LIVE WALLPAPER --- */
+        #wallpaper-container {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            perspective: 1200px;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+        }
+
+        .cube-3d {
+            position: absolute;
+            width: 100px; height: 100px;
+            transform-style: preserve-3d;
+            animation: rotateCube 20s infinite linear;
+            opacity: 0.4;
+        }
+
+        .face {
+            position: absolute;
+            width: 100px; height: 100px;
+            border: 2px solid var(--neon-blue);
+            background: rgba(0, 242, 254, 0.05);
+            box-shadow: inset 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        /* Cube Face Positioning */
+        .front  { transform: rotateY(0deg) translateZ(50px); }
+        .back   { transform: rotateY(180deg) translateZ(50px); }
+        .left   { transform: rotateY(-90deg) translateZ(50px); }
+        .right  { transform: rotateY(90deg) translateZ(50px); }
+        .top    { transform: rotateX(90deg) translateZ(50px); }
+        .bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+        @keyframes rotateCube {
+            from { transform: translateY(110vh) rotateX(0deg) rotateY(0deg); }
+            to { transform: translateY(-20vh) rotateX(360deg) rotateY(720deg); }
+        }
+
+        /* --- HEADER --- */
+        #logo {
+            position: absolute;
+            top: 20px; left: 30px;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* --- COMPACT NAVIGATION --- */
+        .nav-grid {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            padding: 80px;
+            pointer-events: none;
+        }
+
+        .cube-btn {
+            pointer-events: auto;
+            width: 160px; height: 100px; /* Small and sleek */
+            background: var(--glass);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Positioning buttons in the extreme corners */
+        .top-left { justify-self: start; align-self: start; }
+        .top-right { justify-self: end; align-self: start; }
+        .bottom-left { justify-self: start; align-self: end; }
+        .bottom-right { justify-self: end; align-self: end; }
+
+        .cube-btn:hover {
+            border-color: var(--neon-pink);
+            color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(255, 0, 193, 0.3);
+            transform: translateY(-5px);
+        }
+
+        /* --- SOLVER UI --- */
+        #solver-screen {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.85);
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 100;
+        }
+
+        .grid-container {
+            display: grid; gap: 6px;
+            padding: 15px; background: #111;
+            border: 2px solid #333; border-radius: 8px;
+        }
+
+        .tile { width: 45px; height: 45px; background: #222; border-radius: 4px; cursor: pointer; transition: 0.15s; }
+
+        .palette { display: flex; gap: 10px; margin: 25px 0; }
+        .col-pick { width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .col-pick.active { border-color: white; transform: scale(1.15); box-shadow: 0 0 10px white; }
+
+        /* Notification Toast */
+        #toast {
+            position: fixed; bottom: -60px; left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px; border-radius: 30px;
+            font-size: 0.8rem; font-weight: bold;
+            transition: 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 1000;
+        }
+        .toast-show { bottom: 40px !important; }
+
+        .action-btns { display: flex; gap: 10px; }
+        button.ctrl { 
+            padding: 10px 25px; border-radius: 5px; border: none; 
+            font-family: inherit; font-size: 0.8rem; cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="wallpaper-container"><div class="cube-3d" style="left: 23.1474vw; animation-duration: 18.046s; transform: scale(0.721667);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 28.9297vw; animation-duration: 13.9354s; transform: scale(0.468054);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 25.9506vw; animation-duration: 13.7035s; transform: scale(0.746021);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 36.1967vw; animation-duration: 10.9435s; transform: scale(0.375802);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 66.6187vw; animation-duration: 18.9027s; transform: scale(0.330355);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 38.916vw; animation-duration: 13.7665s; transform: scale(0.44264);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div><div class="cube-3d" style="left: 75.8323vw; animation-duration: 16.0184s; transform: scale(0.636463);"><div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div></div></div>
+    <div id="logo">CUBE - SX</div>
+
+    <div class="nav-grid" id="home-screen">
+        <div class="cube-btn top-left" onclick="openSolver(2)">2x2 Cube</div>
+        <div class="cube-btn top-right" onclick="openSolver(3)">3x3 Cube</div>
+        <div class="cube-btn bottom-left" onclick="openSolver(4)">4x4 Cube</div>
+        <div class="cube-btn bottom-right" onclick="openSolver(&#39;pyra&#39;)">Pyraminx</div>
+    </div>
+
+    <div id="solver-screen">
+        <h3 id="mode-text" style="color: var(--neon-blue); letter-spacing: 2px;"></h3>
+        <div id="grid" class="grid-container"></div>
+        
+        <div class="palette">
+            <div class="col-pick active" style="background: #ef4444;" onclick="setCol(&#39;#ef4444&#39;, this)"></div>
+            <div class="col-pick" style="background: #3b82f6;" onclick="setCol(&#39;#3b82f6&#39;, this)"></div>
+            <div class="col-pick" style="background: #22c55e;" onclick="setCol(&#39;#22c55e&#39;, this)"></div>
+            <div class="col-pick" style="background: #eab308;" onclick="setCol(&#39;#eab308&#39;, this)"></div>
+            <div class="col-pick" style="background: #ffffff;" onclick="setCol(&#39;#ffffff&#39;, this)"></div>
+            <div class="col-pick" style="background: #f97316;" onclick="setCol(&#39;#f97316&#39;, this)"></div>
+        </div>
+
+        <div class="action-btns">
+            <button class="ctrl" style="background:#444; color:white" onclick="closeSolver()">BACK</button>
+            <button class="ctrl" style="background:#ef4444; color:white" onclick="clearTiles()">CLEAR</button>
+            <button class="ctrl" style="background:var(--neon-blue); color:black; font-weight:bold" onclick="validate()">SOLVE</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        // 1. CREATE 3D LIVE WALLPAPER
+        const wall = document.getElementById('wallpaper-container');
+        function create3DCube() {
+            const cube = document.createElement('div');
+            cube.className = 'cube-3d';
+            cube.innerHTML = `<div class="face front"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div>`;
+            cube.style.left = Math.random() * 90 + 'vw';
+            cube.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            cube.style.transform = `scale(${Math.random() * 0.5 + 0.3})`;
+            wall.appendChild(cube);
+            setTimeout(() => cube.remove(), 20000);
+        }
+        setInterval(create3DCube, 1500);
+
+        // 2. SOLVER LOGIC
+        let paint = '#ef4444';
+
+        function openSolver(mode) {
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('solver-screen').style.display = 'flex';
+            document.getElementById('mode-text').innerText = mode === 'pyra' ? 'PYRAMINX' : `${mode}x${mode} CUBE`;
+            
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            let size = mode === 'pyra' ? 10 : mode * mode;
+            grid.style.gridTemplateColumns = `repeat(${mode === 'pyra' ? 4 : mode}, 45px)`;
+
+            for(let i=0; i<size; i++) {
+                const t = document.createElement('div');
+                t.className = 'tile';
+                t.onclick = function() { this.style.background = paint; this.style.boxShadow = `inset 0 0 10px ${paint}`; };
+                grid.appendChild(t);
+            }
+        }
+
+        function closeSolver() {
+            document.getElementById('home-screen').style.display = 'grid';
+            document.getElementById('solver-screen').style.display = 'none';
+        }
+
+        function setCol(c, el) {
+            paint = c;
+            document.querySelectorAll('.col-pick').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function clearTiles() {
+            document.querySelectorAll('.tile').forEach(t => { t.style.background = '#222'; t.style.boxShadow = 'none'; });
+        }
+
+        function showToast(msg, bg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.background = bg;
+            t.classList.add('toast-show');
+            setTimeout(() => t.classList.remove('toast-show'), 2500);
+        }
+
+        function validate() {
+            const tiles = document.querySelectorAll('.tile');
+            let filled = true;
+            tiles.forEach(t => {
+                if(window.getComputedStyle(t).backgroundColor === 'rgb(34, 34, 34)') filled = false;
+            });
+
+            if(!filled) {
+                showToast("PLEASE FILL ALL THE COLOURS", "#ff0055");
+            } else {
+                // Check if color counts are logical (simplified check)
+                if(tiles.length % 2 !== 0 && currentMode !== 'pyra') {
+                    showToast("FILL APPROPRIATELY - INVALID STATE", "#f97316");
+                } else {
+                    showToast("SOLVING ALGORITHM STARTING...", "#00f2fe");
+                }
+            }
+        }
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+
+</body></html>
